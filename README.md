@@ -83,6 +83,10 @@ Implement these methods following the TODO comments:
     ```bash
     python -m task.app
     ```
+- From IDE runner or terminal with enabled async response streaming:
+    ```bash
+    python -m task.app --stream
+    ```
 
 ## 🔍 API Reference
 

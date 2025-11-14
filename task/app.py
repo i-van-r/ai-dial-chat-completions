@@ -1,33 +1,38 @@
+import argparse
 import asyncio
 
 from task.clients.client import DialClient
-from task.constants import DEFAULT_SYSTEM_PROMPT
-from task.models.conversation import Conversation
+from task.constants import DIALX_DEPLOYMENT
 from task.models.message import Message
 from task.models.role import Role
 
 
 async def start(stream: bool) -> None:
-    #TODO:
-    # 1.1. Create DialClient
-    # (you can get available deployment_name via https://ai-proxy.lab.epam.com/openai/models
-    #  you can import Postman collection to make a request, file in the project root `dial-basics.postman_collection.json`
-    #  don't forget to add your API_KEY)
-    # 1.2. Create CustomDialClient
-    # 2. Create Conversation object
-    # 3. Get System prompt from console or use default -> constants.DEFAULT_SYSTEM_PROMPT and add to conversation
-    #    messages.
-    # 4. Use infinite cycle (while True) and get yser message from console
-    # 5. If user message is `exit` then stop the loop
-    # 6. Add user message to conversation history (role 'user')
-    # 7. If `stream` param is true -> call DialClient#stream_completion()
-    #    else -> call DialClient#get_completion()
-    # 8. Add generated message to history
-    # 9. Test it with DialClient and CustomDialClient
-    # 10. In CustomDialClient add print of whole request and response to see what you send and what you get in response
-    raise NotImplementedError
 
+    client = DialClient(deployment_name=DIALX_DEPLOYMENT)
+    history = [Message(role=Role.SYSTEM, content="You are a helpful assistant")]
+    print("Provide System prompt or press 'enter' to continue.")
+    while True:
+        user_input = input("> ")
+        if user_input.lower() == "exit":
+            print("Exiting the chat. Goodbye!")
+            break
+        history.append(Message(role=Role.USER, content=user_input))
+        # Choose streaming or regular
+        if stream:
+            response = await client.stream_completion(history)
+        else:
+            response = client.get_completion(history)
+        print(f"AI: {response.content}")
+        history.append(response)
 
-asyncio.run(
-    start(True)
-)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run DIAL chat app.")
+    parser.add_argument(
+        "--stream",
+        action="store_true",
+        help="Enable streaming mode for completions."
+    )
+    args = parser.parse_args()
+    print(f"{args.stream}")
+    asyncio.run(start(stream=args.stream))
